@@ -1,0 +1,155 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-bold">Import students</h1>
+    <p class="text-base-content/60 text-sm">
+      Upload a CSV or TXT file. AI extracts the students, and you review them before saving.
+    </p>
+  </div>
+
+  @if (errorMessage()) {
+    <div role="alert" class="alert alert-error alert-soft">
+      <span>{{ errorMessage() }}</span>
+      <button class="btn btn-sm btn-ghost" (click)="errorMessage.set(null)">✕</button>
+    </div>
+  }
+
+  <!-- Upload form -->
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <fieldset class="fieldset md:col-span-2">
+          <label class="label" for="file">File (.csv or .txt, max 50 students)</label>
+          <input
+            id="file"
+            type="file"
+            accept=".csv,.txt"
+            class="file-input w-full"
+            (change)="onFileSelected($event)"
+          />
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <label class="label" for="enrollmentDate">Enrollment date</label>
+          <input
+            id="enrollmentDate"
+            type="date"
+            class="input w-full"
+            [value]="enrollmentDate()"
+            (input)="enrollmentDate.set($any($event.target).value)"
+          />
+        </fieldset>
+      </div>
+
+      <p class="text-xs text-base-content/60">
+        Used for students whose file has no enrollment date. The file should include DNI, name, last
+        name, email, phone and birthday.
+      </p>
+
+      <div class="flex justify-end mt-2">
+        <button
+          class="btn btn-primary"
+          [disabled]="!selectedFile() || isLoadingPreview()"
+          (click)="loadPreview()"
+        >
+          @if (isLoadingPreview()) {
+            <span class="loading loading-spinner loading-sm"></span>
+            Analyzing file…
+          } @else {
+            Preview
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview -->
+  @if (preview(); as p) {
+    <div class="card bg-base-100 shadow-sm">
+      <div class="card-body p-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div class="flex flex-wrap gap-2">
+            <span class="badge badge-success">{{ p.validCount }} valid</span>
+            <span class="badge badge-error">{{ p.invalidCount }} invalid</span>
+            <span class="badge badge-warning">{{ p.duplicateCount }} duplicate</span>
+          </div>
+          <button
+            class="btn btn-primary"
+            [disabled]="validStudents().length === 0 || isSaving()"
+            (click)="confirmImport()"
+          >
+            @if (isSaving()) {
+              <span class="loading loading-spinner loading-sm"></span>
+            }
+            Import {{ validStudents().length }} students
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>DNI</th>
+                <th>Email</th>
+                <th>Birthday</th>
+                <th>Status</th>
+                <th>Errors</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of p.rows; track row.rowNumber) {
+                <tr
+                  [class.bg-error/5]="row.status === 'INVALID'"
+                  [class.bg-warning/5]="row.status === 'DUPLICATE'"
+                >
+                  <td class="text-base-content/60">{{ row.rowNumber }}</td>
+                  <td class="font-medium">{{ row.data.name }} {{ row.data.lastName }}</td>
+                  <td class="font-mono">{{ row.data.dni ?? '—' }}</td>
+                  <td>{{ row.data.email ?? '—' }}</td>
+                  <td>{{ row.data.birthday ?? '—' }}</td>
+                  <td>
+                    <span class="badge badge-sm" [class]="statusBadgeClass(row.status)">
+                      {{ row.status }}
+                    </span>
+                  </td>
+                  <td>
+                    @for (error of row.errors; track $index) {
+                      <div class="text-xs text-error">{{ error }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Result -->
+  @if (result(); as r) {
+    <div role="alert" class="alert alert-success alert-soft">
+      <span>{{ r.createdCount }} students imported successfully.</span>
+      <a routerLink="/students" class="btn btn-sm btn-ghost">View students</a>
+    </div>
+
+    @if (r.failedRows.length > 0) {
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body">
+          <h2 class="font-semibold">Could not import {{ r.failedRows.length }} students</h2>
+          <ul class="text-sm space-y-1">
+            @for (row of r.failedRows; track row.rowNumber) {
+              <li>
+                <span class="font-medium">{{ row.data.name }} {{ row.data.lastName }}</span
+                >:
+                <span class="text-error">{{ row.errors.join(', ') }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+  }
+</div>

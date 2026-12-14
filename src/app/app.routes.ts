@@ -79,6 +79,11 @@ export const routes: Routes = [
         loadComponent: () => import('./sms/pages/course-form-page/course-form-page'),
         canActivate: [adminGuard],
       },
+      {
+        path: 'students/import',
+        loadComponent: () => import('./sms/pages/student-import-page/student-import-page'),
+        canActivate: [adminGuard],
+      },
       { path: '', redirectTo: 'students', pathMatch: 'full' },
     ],
   },

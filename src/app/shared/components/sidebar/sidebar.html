@@ -3,7 +3,12 @@
 
   <ul class="menu w-full px-3 gap-1">
     <li>
-      <a routerLink="/students" routerLinkActive="menu-active">Students</a>
+      <a
+        routerLink="/students"
+        routerLinkActive="menu-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Students</a
+      >
     </li>
     <li>
       <a routerLink="/teachers" routerLinkActive="menu-active">Teachers</a>
@@ -17,5 +22,10 @@
     <li>
       <a routerLink="/courses" routerLinkActive="menu-active">Courses</a>
     </li>
+    @if (authService.isAdmin()) {
+      <li>
+        <a routerLink="/students/import" routerLinkActive="menu-active">Import students</a>
+      </li>
+    }
   </ul>
 </aside>
