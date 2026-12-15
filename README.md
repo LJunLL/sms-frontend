@@ -21,6 +21,12 @@ Angular frontend for the [Student Management System API](https://github.com/LJun
 ![Grade](docs/enrollments_grade.png)
 ![Subject](docs/subject-form.png)
 
+### AI student import (local only)
+
+https://github.com/user-attachments/assets/bbdf8e27-846f-4388-868c-cfad4bd1e575
+
+
+
 ## Features
 
 - **JWT authentication**: login against the API, token stored in the browser and attached automatically to every API request through an HTTP interceptor.
